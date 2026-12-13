@@ -1,0 +1,50 @@
+name: iPhone Safari journeys
+
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Site to test (defaults to the address in journeys.json)
+        required: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  iphone-safari:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          npx appium driver install xcuitest
+      - name: Boot an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const all=Object.entries(j.devices).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>b.localeCompare(a,undefined,{numeric:true})).flatMap(([,v])=>v);const d=all.find(x=>/^iPhone 1[5-9]$/.test(x.name))||all.find(x=>/^iPhone/.test(x.name));console.log(d.udid)})')
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices booted
+      - name: Start Appium
+        run: |
+          npx appium --log-level warn --log appium.log &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:4723/status >/dev/null && break; sleep 2; done
+      - name: Walk the journeys in Mobile Safari
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+        run: node run.mjs
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-safari
+          path: |
+            out
+            appium.log
