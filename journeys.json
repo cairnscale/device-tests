@@ -1,0 +1,36 @@
+{
+  "url": "https://cairnscale.uk",
+  "journeys": [
+    { "name": "story: hero button opens the day", "steps": [
+      { "goto": "/" }, { "wait": 1500 },
+      { "expect": { "selector": ".site-brief", "visible": false } },
+      { "click": { "selector": "a.cta" } },
+      { "expect": { "selector": "#why", "inView": true, "within": 9000 } }
+    ] },
+    { "name": "price: Pricing link shows prices", "steps": [
+      { "goto": "/" }, { "wait": 1500 },
+      { "click": { "selector": "a[href='#pricing']" } },
+      { "expect": { "selector": "#pricing", "inView": true, "within": 9000 } },
+      { "expect": { "text": "£225" } }
+    ] },
+    { "name": "proof: VAT sample finds the money", "steps": [
+      { "goto": "/forensic-vat/" },
+      { "click": { "selector": "[data-fv-sample-top]" } },
+      { "expect": { "text": "£6,780.10", "within": 20000 } }
+    ] },
+    { "name": "ask: brief builds without sending", "steps": [
+      { "goto": "/project-brief/" },
+      { "select": { "selector": "select[name='goal']", "index": 1 } },
+      { "select": { "selector": "select[name='from']", "index": 1 } },
+      { "select": { "selector": "select[name='to']", "index": 1 } },
+      { "select": { "selector": "select[name='support']", "index": 1 } },
+      { "click": { "selector": "#brief-builder button[type='submit']" } },
+      { "expect": { "selector": "#brief-result", "within": 9000 } }
+    ] },
+    { "name": "calm: reduced motion opens on the answer", "steps": [
+      { "goto": "/?motion=reduce" },
+      { "expect": { "text": "Built into one clean system.", "within": 9000 } },
+      { "expect": { "selector": "#contact a.cta", "inView": true } }
+    ] }
+  ]
+}
