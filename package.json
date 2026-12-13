@@ -1,0 +1,11 @@
+{
+  "name": "device-tests",
+  "private": true,
+  "type": "module",
+  "description": "Visitor journeys on a public website in real Mobile Safari (iOS Simulator) on GitHub Mac runners.",
+  "scripts": { "test": "node run.mjs" },
+  "dependencies": {
+    "appium": "^3.0.0",
+    "webdriverio": "^9.0.0"
+  }
+}
